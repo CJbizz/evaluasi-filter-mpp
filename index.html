@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluasi Performa Main Filter MPP - PLN Batam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+        .header-gradient { background: linear-gradient(90deg, #00677F 0%, #0093B2 100%); }
+        .score-card { transition: all 0.3s ease; }
+        input[type="text"], input[type="number"], select, textarea {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            padding: 0.5rem;
+            margin-top: 0.25rem;
+            transition: border-color 0.15s ease-in-out;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #0093B2;
+            box-shadow: 0 0 0 3px rgba(0, 147, 178, 0.1);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header -->
+    <header class="header-gradient text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold">Form Evaluasi Main Air Filter</h1>
+                    <p class="text-cyan-100 mt-1">PLTG MPP - Monitoring Performa & Kualitas Filtrasi</p>
+                </div>
+                <div class="mt-4 md:mt-0 bg-white/10 px-4 py-2 rounded-lg backdrop-blur-sm">
+                    <span class="block text-xs text-cyan-100 uppercase tracking-wider">Total Skor</span>
+                    <span id="totalScoreDisplay" class="text-3xl font-bold">0</span>
+                    <span id="scoreStatus" class="text-sm font-semibold ml-2">-</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 max-w-5xl">
+        <form id="evalForm" onsubmit="return false;">
+            
+            <!-- Section: Data Umum -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+                <h2 class="text-lg font-bold text-gray-700 border-b pb-2 mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    Data Unit & Lokasi
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Lokasi MPP</label>
+                        <input type="text" id="lokasi" placeholder="Contoh: MPP Paya Pasir" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Nomor Unit</label>
+                        <input type="text" id="unit" placeholder="Contoh: TM#1" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Tipe Engine</label>
+                        <select id="tipeEngine">
+                            <option value="TM2500+">TM2500+</option>
+                            <option value="LM6000">LM6000</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Merek/Tipe Filter</label>
+                        <input type="text" id="merekFilter" placeholder="Contoh: Donaldson / Camfil">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Jam Operasi Filter</label>
+                        <input type="number" id="jamOperasi" placeholder="Jam">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Tanggal Inspeksi</label>
+                        <input type="date" id="tglInspeksi">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Matriks Penilaian -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+                <h2 class="text-lg font-bold text-gray-700 border-b pb-2 mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                    I. Penilaian Teknis (Bobot 80%)
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-50 text-gray-600 uppercase font-bold">
+                            <tr>
+                                <th class="px-4 py-3 rounded-tl-lg">Parameter</th>
+                                <th class="px-4 py-3">Standar / Acuan</th>
+                                <th class="px-4 py-3 w-1/4">Data Aktual (Isian)</th>
+                                <th class="px-4 py-3 w-1/6 rounded-tr-lg">Skor (1-5)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <!-- A. Operasional -->
+                            <tr class="bg-cyan-50/50"><td colspan="4" class="px-4 py-2 font-bold text-cyan-800">A. PERFORMA OPERASIONAL</td></tr>
+                            <tr>
+                                <td class="px-4 py-3 font-medium">1. Differential Pressure (dP)</td>
+                                <td class="px-4 py-3 text-gray-500">Awal < 1.0, Alarm > 3.0 inH2O</td>
+                                <td class="px-4 py-3"><input type="text" id="act_dp" placeholder="... inH2O"></td>
+                                <td class="px-4 py-3">
+                                    <select class="score-input" id="score_dp" onchange="calculateScore()">
+                                        <option value="0">Pilih...</option>
+                                        <option value="5">5 (Rendah/Bagus)</option>
+                                        <option value="3">3 (Sedang)</option>
+                                        <option value="1">1 (Tinggi/Alarm)</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-medium">2. Stabilitas dP saat Hujan</td>
+                                <td class="px-4 py-3 text-gray-500">Stabil / Naik < 0.2 inH2O</td>
+                                <td class="px-4 py-3"><input type="text" id="act_hujan" placeholder="Stabil / Naik"></td>
+                                <td class="px-4 py-3">
+                                    <select class="score-input" id="score_hujan" onchange="calculateScore()">
+                                        <option value="0">Pilih...</option>
+                                        <option value="5">5 (Stabil)</option>
+                                        <option value="3">3 (Naik Sedikit)</option>
+                                        <option value="1">1 (Spike Tinggi)</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-medium">3. Kompresor Fouling Rate</td>
+                                <td class="px-4 py-3 text-gray-500">Interval Water Wash > 1000 jam</td>
+                                <td class="px-4 py-3"><input type="text" id="act_wash" placeholder="Cuci tiap ... jam"></td>
+                                <td class="px-4 py-3">
+                                    <select class="score-input" id="score_wash" onchange="calculateScore()">
+                                        <option value="0">Pilih...</option>
+                                        <option value="5">5 (>1000 Jam)</option>
+                                        <option value="3">3 (500-1000 Jam)</option>
+                                        <option value="1">1 (<500 Jam)</option>
+                                    </select>
+                                </td>
+                            </tr>
+
+                            <!-- B. Efisiensi -->
+                            <tr class="bg-cyan-50/50"><td colspan="4" class="px-4 py-2 font-bold text-cyan-800">B. EFISIENSI & KUALITAS UDARA</td></tr>
+                            <tr>
+                                <td class="px-4 py-3 font-medium">4. Kebersihan Plenum (Usap)</td>
+                                <td class="px-4 py-3 text-gray-500">Bersih, tidak ada debu halus</td>
+                                <td class="px-4 py-3"><input type="text" id="act_plenum" placeholder="Hasil usap..."></td>
+                                <td class="px-4 py-3">
+                                    <select class="score-input" id="score_plenum" onchange="calculateScore()">
+                                        <option value="0">Pilih...</option>
+                                        <option value="5">5 (Bersih)</option>
+                                        <option value="3">3 (Debu Tipis)</option>
+                                        <option value="1">1 (Berdebu Tebal)</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-medium">5. Kondisi Bellmouth</td>
+                                <td class="px-4 py-3 text-gray-500">Mengkilap, tanpa kerak/erosi</td>
+                                <td class="px-4 py-3"><input type="text" id="act_bell" placeholder="Kondisi fisik..."></td>
+                                <td class="px-4 py-3">
+                                    <select class="score-input" id="score_bell" onchange="calculateScore()">
+                                        <option value="0">Pilih...</option>
+                                        <option value="5">5 (Mengkilap)</option>
+                                        <option value="3">3 (Kusam)</option>
+                                        <option value="1">1 (Berkerak/Erosi)</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-medium">6. Tanda Air/Garam</td>
+                                <td class="px-4 py-3 text-gray-500">Plenum kering, tanpa bercak garam</td>
+                                <td class="px-4 py-3"><input type="text" id="act_salt" placeholder="Kering/Lembab..."></td>
+                                <td class="px-4 py-3">
+                                    <select class="score-input" id="score_salt" onchange="calculateScore()">
+                                        <option value="0">Pilih...</option>
+                                        <option value="5">5 (Kering Total)</option>
+                                        <option value="3">3 (Lembab)</option>
+                                        <option value="1">1 (Ada Garam/Air)</option>
+                                    </select>
+                                </td>
+                            </tr>
+
+                            <!-- C. Fisik -->
+                            <tr class="bg-cyan-50/50"><td colspan="4" class="px-4 py-2 font-bold text-cyan-800">C. INTEGRITAS FISIK</td></tr>
+                            <tr>
+                                <td class="px-4 py-3 font-medium">7. Kondisi Media Filter</td>
+                                <td class="px-4 py-3 text-gray-500">Utuh, lipatan rapi</td>
+                                <td class="px-4 py-3"><input type="text" id="act_media" placeholder="Kondisi kertas..."></td>
+                                <td class="px-4 py-3">
+                                    <select class="score-input" id="score_media" onchange="calculateScore()">
+                                        <option value="0">Pilih...</option>
+                                        <option value="5">5 (Utuh)</option>
+                                        <option value="3">3 (Bengkok)</option>
+                                        <option value="1">1 (Sobek/Bolong)</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-medium">8. Gasket & Sealing</td>
+                                <td class="px-4 py-3 text-gray-500">Elastis, rapat (No light leak)</td>
+                                <td class="px-4 py-3"><input type="text" id="act_seal" placeholder="Kondisi karet..."></td>
+                                <td class="px-4 py-3">
+                                    <select class="score-input" id="score_seal" onchange="calculateScore()">
+                                        <option value="0">Pilih...</option>
+                                        <option value="5">5 (Rapat)</option>
+                                        <option value="3">3 (Keras)</option>
+                                        <option value="1">1 (Lepas/Bocor)</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-medium">9. Kekuatan Frame</td>
+                                <td class="px-4 py-3 text-gray-500">Kokoh saat beban operasi</td>
+                                <td class="px-4 py-3"><input type="text" id="act_frame" placeholder="Kondisi frame..."></td>
+                                <td class="px-4 py-3">
+                                    <select class="score-input" id="score_frame" onchange="calculateScore()">
+                                        <option value="0">Pilih...</option>
+                                        <option value="5">5 (Kokoh)</option>
+                                        <option value="1">1 (Melengkung/Getar)</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Section: Lingkungan & Rekomendasi -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Lingkungan -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-lg font-bold text-gray-700 mb-4">II. Konteks Lingkungan</h2>
+                    <div class="space-y-3">
+                        <div>
+                            <span class="block text-sm font-semibold text-gray-600 mb-1">Tingkat Debu</span>
+                            <select id="env_debu" class="bg-gray-50">
+                                <option value="Rendah">Rendah (Hutan/Kota)</option>
+                                <option value="Tinggi">Tinggi (Tambang/Jalan Tanah)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <span class="block text-sm font-semibold text-gray-600 mb-1">Kelembaban / Hujan</span>
+                            <select id="env_hujan" class="bg-gray-50">
+                                <option value="Normal">Normal</option>
+                                <option value="Tinggi">Tinggi (Hujan Tropis)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <span class="block text-sm font-semibold text-gray-600 mb-1">Jarak dari Laut (Garam)</span>
+                            <select id="env_laut" class="bg-gray-50">
+                                <option value="Jauh">Jauh (>10km)</option>
+                                <option value="Dekat">Dekat (<1km - Korosif)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kesimpulan -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-lg font-bold text-gray-700 mb-4">III. Kesimpulan & Rekomendasi Site</h2>
+                    <textarea id="rekomendasi" rows="5" placeholder="Tuliskan masalah utama dan rekomendasi perbaikan di sini..." class="w-full p-2 border rounded resize-none"></textarea>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col md:flex-row gap-4 justify-center items-center pb-12">
+                <button type="button" onclick="calculateScore()" class="w-full md:w-auto px-8 py-3 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-lg shadow transition transform hover:scale-105">
+                    Hitung Ulang Skor
+                </button>
+                <button type="button" onclick="exportToCSV()" class="w-full md:w-auto px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg shadow transition transform hover:scale-105 flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Simpan ke CSV (Excel)
+                </button>
+            </div>
+
+        </form>
+    </main>
+
+    <script>
+        // Set default date to today
+        document.getElementById('tglInspeksi').valueAsDate = new Date();
+
+        function calculateScore() {
+            const scores = document.querySelectorAll('.score-input');
+            let total = 0;
+            let count = 0;
+            let maxPossible = 0;
+
+            scores.forEach(select => {
+                const val = parseInt(select.value);
+                if (val > 0) {
+                    total += val;
+                    // Max score for item 9 is 5, others 5. Basically sum of max possible for selected items
+                    // To keep it simple, we assume full completion for accuracy
+                }
+                maxPossible += 5; 
+                count++;
+            });
+
+            // Logic: Max score is 45 (9 items * 5). Convert to 100 scale.
+            // If not all selected, we calculate based on 45 still to encourage completion, or dynamic?
+            // Let's do raw sum first.
+            
+            const finalScore = total; // Raw score out of 45
+            const percentage = Math.round((total / 45) * 100);
+
+            const display = document.getElementById('totalScoreDisplay');
+            const status = document.getElementById('scoreStatus');
+            
+            display.innerText = `${percentage}% (${total}/45)`;
+            
+            // Status Logic
+            if (percentage >= 85) {
+                status.innerText = "SANGAT BAIK";
+                status.className = "text-sm font-bold ml-2 text-green-600 bg-green-100 px-2 py-1 rounded";
+            } else if (percentage >= 70) {
+                status.innerText = "CUKUP (Perlu Monitor)";
+                status.className = "text-sm font-bold ml-2 text-yellow-600 bg-yellow-100 px-2 py-1 rounded";
+            } else {
+                status.innerText = "KRITIS (Perlu Tindakan)";
+                status.className = "text-sm font-bold ml-2 text-red-600 bg-red-100 px-2 py-1 rounded";
+            }
+        }
+
+        function exportToCSV() {
+            // Get Data
+            const lokasi = document.getElementById('lokasi').value;
+            const unit = document.getElementById('unit').value;
+            const tgl = document.getElementById('tglInspeksi').value;
+            const engine = document.getElementById('tipeEngine').value;
+            const filter = document.getElementById('merekFilter').value;
+            const jam = document.getElementById('jamOperasi').value;
+            const rekomendasi = document.getElementById('rekomendasi').value.replace(/(\r\n|\n|\r)/gm, " ");
+
+            // Environment
+            const env_debu = document.getElementById('env_debu').value;
+            const env_hujan = document.getElementById('env_hujan').value;
+            const env_laut = document.getElementById('env_laut').value;
+
+            // Scores & Actuals
+            const data = [
+                ['Lokasi', 'Unit', 'Tanggal', 'Tipe Engine', 'Merek Filter', 'Jam Operasi'],
+                [lokasi, unit, tgl, engine, filter, jam],
+                [],
+                ['PARAMETER', 'DATA AKTUAL', 'SKOR'],
+                ['1. Differential Pressure', document.getElementById('act_dp').value, document.getElementById('score_dp').value],
+                ['2. Stabilitas Hujan', document.getElementById('act_hujan').value, document.getElementById('score_hujan').value],
+                ['3. Kompresor Fouling', document.getElementById('act_wash').value, document.getElementById('score_wash').value],
+                ['4. Kebersihan Plenum', document.getElementById('act_plenum').value, document.getElementById('score_plenum').value],
+                ['5. Kondisi Bellmouth', document.getElementById('act_bell').value, document.getElementById('score_bell').value],
+                ['6. Tanda Garam/Air', document.getElementById('act_salt').value, document.getElementById('score_salt').value],
+                ['7. Kondisi Media', document.getElementById('act_media').value, document.getElementById('score_media').value],
+                ['8. Gasket & Seal', document.getElementById('act_seal').value, document.getElementById('score_seal').value],
+                ['9. Kekuatan Frame', document.getElementById('act_frame').value, document.getElementById('score_frame').value],
+                [],
+                ['LINGKUNGAN', 'KONDISI'],
+                ['Debu', env_debu],
+                ['Hujan', env_hujan],
+                ['Jarak Laut', env_laut],
+                [],
+                ['TOTAL SKOR', document.getElementById('totalScoreDisplay').innerText],
+                ['REKOMENDASI', rekomendasi]
+            ];
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            data.forEach(function(rowArray) {
+                let row = rowArray.join(",");
+                csvContent += row + "\r\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Evaluasi_Filter_${lokasi}_${unit}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
